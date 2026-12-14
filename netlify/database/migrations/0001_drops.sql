@@ -1,0 +1,10 @@
+sql
+CREATE TABLE IF NOT EXISTS drops (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  device_token TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_drops_token ON drops(device_token);
