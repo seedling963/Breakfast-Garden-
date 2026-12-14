@@ -1,4 +1,3 @@
-javascript
 import { getDatabase } from "@netlify/database";
 
 const json = (obj, status = 200) =>
