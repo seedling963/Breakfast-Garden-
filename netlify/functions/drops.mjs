@@ -7,7 +7,7 @@ const json = (obj, status = 200) =>
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     }
   });
@@ -53,9 +53,27 @@ export default async (req) => {
       return json(inserted[0]);
     }
 
+    if (req.method === "DELETE") {
+      const body = await req.json().catch(() => null);
+      const token = body?.token;
+      const id = Number(body?.id);
+
+      if (!token || token.length > 64) return json({ error: "invalid token" }, 400);
+      if (!Number.isInteger(id) || id < 1) return json({ error: "invalid id" }, 400);
+
+      const removed = await db.sql`
+        DELETE FROM drops
+        WHERE id = ${id} AND device_token = ${token}
+        RETURNING id`;
+
+      if (removed.length === 0) return json({ error: "not found" }, 404);
+      return json({ ok: true });
+    }
+
     return json({ error: "method not allowed" }, 405);
   } catch (err) {
-    return json({ error: "something went wrong", detail: String(err) }, 500);
+    console.error("drops api error:", err);
+    return json({ error: "something went wrong" }, 500);
   }
 };
 
