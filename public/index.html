@@ -1,1 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breakfast Garden</title>
+<style>
+  :root {
+    --purple: #5b2fd6;
+    --magenta: #a12d6e;
+    --deep: #2d2350;
+    --ink: #33254f;
+    --green-deep: #164a30;
+    --cream: #fffaf2;
+    --pink: #e878a8;
+    --lavender: #e6def9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 20px; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.6;
+    color: var(--ink);
+    background: linear-gradient(180deg,
+      #f6e7f4 0%, #ece0f9 14%, #dfe5f7 30%,
+      #e0f0da 52%, #fdf3cf 78%, #fbe9c8 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 740px; margin: 0 auto; padding: 0 16px 80px; }
 
+  h1.app-title {
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 30px; letter-spacing: 1px;
+    text-align: center; color: var(--deep);
+    padding: 18px 0 4px;
+  }
+
+  /* ---------- the picture ---------- */
+  #heroPic { position: relative; margin: 0 -16px; }
+  #heroPic img {
+    display: block; width: 100%; height: auto;
+    border-radius: 18px;
+  }
+  .tagline {
+    text-align: center; font-style: italic;
+    font-size: 18px; color: #7a5f9e;
+    padding: 10px 16px 0;
+  }
+  .hero-date {
+    text-align: center; font-size: 16px; color: #7a6a96;
+    padding: 6px 0 2px; font-style: italic;
+  }
+
+  /* ---------- the three tap tiles ---------- */
+  .tile-row { display: flex; gap: 14px; justify-content: center; margin: 22px 0 6px; }
+  .tile {
+    width: 118px;
+    background: var(--lavender);
+    border: 1px solid rgba(120,80,160,.16);
+    border-radius: 18px;
+    padding: 14px 8px 10px;
+    box-shadow: 0 4px 14px rgba(90,40,110,.14);
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+  }
+  .tile:active { transform: scale(.97); }
+  .tile .t-ico { font-size: 36px; line-height: 1.2; }
+  .tile .t-name { font-size: 15px; color: var(--deep); margin-top: 3px; text-align: center; line-height: 1.25; }
+  .tile .drop-underline { width: 46px; height: 3px; border-radius: 3px; margin-top: 6px; }
+  .accent-grew   { background: var(--pink); }
+  .accent-lesson { background: #5eae62; }
+  .accent-seed   { background: #a5713f; }
+  .tile-hint { text-align:center; font-style: italic; font-size: 15px; color: #8a7fa8; margin-bottom: 6px; }
+
+  /* ---------- one-question drop panel ---------- */
+  #dropPanel {
+    display: none;
+    background: var(--cream);
+    border: 1px solid rgba(120,80,160,.16);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    margin: 10px 0;
+    box-shadow: 0 6px 18px rgba(90,40,110,.18);
+  }
+  #dropPanel.open { display: block; }
+  #dropPanel .dp-head { text-align: center; margin-bottom: 8px; font-family: 'Trebuchet MS', Verdana, sans-serif; }
+  #dpIcon { font-size: 34px; }
+  #dpName { display: block; font-size: 21px; color: var(--deep); }
+  #dropPanel .drop-underline { display: block; margin: 6px auto 4px; }
+  #dpSub { display: block; color: #8a7fa8; font-size: 15px; font-weight: normal; }
+  #dpCount { display: block; color: #b3a8cc; font-size: 13px; margin-top: 2px; }
+
+  textarea {
+    width: 100%;
+    min-height: 96px;
+    font-size: 20px;
+    font-family: inherit;
+    line-height: 1.5;
+    padding: 12px;
+    border: 2px solid #cdc2ec;
+    border-radius: 12px;
+    background: #fdfcff;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--purple); }
+
+  .dp-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+  button.ghost {
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 17px; padding: 10px 18px;
+    border-radius: 999px; border: 1px solid #c9bfe4;
+    background: transparent; color: #8a7fa8; cursor: pointer;
+  }
+  button.next {
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 18px; padding: 10px 24px;
+    border-radius: 999px; border: none; cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #8a2d8f, #5b2fd6 60%, #3f5bd6);
+    box-shadow: 0 3px 12px rgba(91,47,214,.35);
+  }
+  button.next:active { transform: scale(.98); }
+
+  #status { text-align: center; font-size: 17px; min-height: 30px; margin-top: 8px; color: #6b5f8d; }
+  #status.ok { color: #2e7d4f; }
+  #status.err { color: #b3405e; }
+
+  /* ---------- candle + wax seal ---------- */
+  #sealOverlay {
+    position: fixed; inset: 0;
+    background: rgba(30,15,50,.6);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 50;
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity .6s ease;
+  }
+  #sealOverlay.show { display: flex; }
+  #sealOverlay.fadein { opacity: 1; }
+  #sealScene { position: relative; width: 300px; margin: 70px auto 0; text-align: center; }
+  .envelopeCard {
+    position: relative;
+    background: #fffaf2;
+    border-radius: 14px;
+    padding: 26px 18px 30px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.45);
+    transform: translateY(26px) rotate(-2deg); opacity: 0;
+    transition: transform .8s ease, opacity .8s ease;
+  }
+  #sealScene.folded .envelopeCard { transform: translateY(0) rotate(0deg); opacity: 1; }
+  .env-inner {
+    font-style: italic; color: #6b5f8d; font-size: 17px;
+    border: 1px dashed #d8c9a8; border-radius: 8px; padding: 10px;
+  }
+  .seal-msg { margin-top: 10px; font-family:'Trebuchet MS',Verdana,sans-serif; font-size: 18px; color: var(--deep); min-height: 26px; }
+
+  .candleUp { position: absolute; right: 40px; top: -86px; width: 34px; height: 96px; z-index: 2; }
+  .waxBody {
+    position: absolute; bottom: 0; left: 3px; width: 26px; height: 78px;
+    background: linear-gradient(180deg, #fdf3dc 0%, #f3e4c0 55%, #e0cb9a 100%);
+    border-radius: 10px 10px 6px 6px;
+    box-shadow: inset -4px 0 6px rgba(160,130,80,.25);
+  }
+  .wick { position: absolute; bottom: 78px; left: 13px; width: 3px; height: 8px; background: #55442e; border-radius: 2px; }
+  .flame {
+    position: absolute; bottom: 84px; left: 7px;
+    width: 16px; height: 30px;
+    background: radial-gradient(circle at 50% 72%, #fff7cf 0%, #ffd166 45%, #ff8a2a 82%);
+    border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+    opacity: 0;
+    box-shadow: 0 0 22px #ffb14a99;
+    transition: opacity 1.2s ease;
+  }
+  #sealScene.lit .flame { opacity: 1; animation: flicker .22s ease-in-out infinite alternate; }
+  #sealScene.stamped .flame { opacity: 0; animation: none; transition: opacity 1.2s ease; }
+  @keyframes flicker {
+    from { transform: scale(1) skewX(0deg) translateY(0); }
+    to   { transform: scale(1.07,.93) skewX(2.5deg) translateY(1px); }
+  }
+  .waxPour {
+    position: absolute; right: 50px; top: 4px;
+    width: 8px; height: 0;
+    background: linear-gradient(180deg, #c14b6b, #a23a58);
+    border-radius: 4px;
+    z-index: 1;
+  }
+  #sealScene.pouring .waxPour { transition: height 1.6s cubic-bezier(.45,0,.75,.5); height: 34px; }
+  .waxPool {
+    position: absolute; right: 26px; top: 30px;
+    width: 76px; height: 60px;
+    background: radial-gradient(circle at 38% 28%, #d96a86 0%, #b3405e 55%, #8e2f52 100%);
+    border-radius: 46% 54% 58% 42% / 56% 46% 54% 44%;
+    box-shadow: inset 0 3px 8px #ffffff4d, inset 0 -4px 10px #5e1d36, 0 2px 6px rgba(0,0,0,.25);
+    transform: scale(0);
+    transform-origin: 50% 20%;
+    z-index: 1;
+  }
+  #sealScene.pooling .waxPool {
+    transition: transform 1.4s cubic-bezier(.3,1.25,.45,1);
+    transform: scale(1);
+  }
+  .sealStamp {
+    position: absolute; right: 35px; top: 34px;
+    width: 58px; height: 58px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #c95577, #8e2f52 78%);
+    box-shadow: inset 0 2px 6px #ffffff44, 0 4px 10px rgba(0,0,0,.4);
+    transform: scale(0); opacity: 0;
+    z-index: 3;
+  }
+  #sealScene.stamped .sealStamp { animation: stampin .9s cubic-bezier(.25,1.35,.35,1) forwards; }
+  @keyframes stampin {
+    0%   { transform: scale(1.5) translateY(-18px) rotate(-18deg); opacity: 0; }
+    60%  { transform: scale(.96) translateY(0) rotate(-6deg);  opacity: 1; }
+    100% { transform: scale(1) translateY(0) rotate(-8deg);    opacity: 1; }
+  }
+  .sealStamp svg { width: 34px; height: 34px; }
+
+  /* ---------- sections ---------- */
+  .section-title {
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 26px; text-align: center; margin: 42px 0 6px; color: #123a26;
+  }
+  .section-sub { text-align: center; font-size: 16px; color: #4c6b58; font-style: italic; margin-bottom: 12px; }
+
+  /* ---------- garden plot ---------- */
+  #gardenPanel {
+    position: relative;
+    background: linear-gradient(180deg, #b3dd86 0%, #93cd6b 70%, #83bf5f 100%);
+    border: 9px solid #3f7d3b;
+    border-radius: 26px;
+    padding: 6px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(10,50,30,.3);
+  }
+  #folSvg { display: block; width: 100%; height: auto; }
+  .plantG { cursor: pointer; }
+  .plantG * { pointer-events: none; }
+  .plantG .hitTarget { pointer-events: all; }
+  .glowPulse { animation: glowpulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes glowpulse { 0%,100% { transform: scale(1); opacity:.85; } 50% { transform: scale(1.25); opacity:1; } }
+
+  .plantSway {
+    transform-box: fill-box; transform-origin: 50% 100%;
+    animation: sway 5.5s ease-in-out infinite;
+  }
+  @keyframes sway { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+  #plantBubble {
+    position: absolute; left: 50%; bottom: 12px;
+    transform: translateX(-50%);
+    background: rgba(255,250,242,.97);
+    color: var(--deep); font-size: 18px;
+    padding: 12px 16px; border-radius: 14px;
+    max-width: 92%; display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    z-index: 5;
+  }
+  #plantBubble .bubble-kind { font-size: 15px; color: #8a5f8d; margin-bottom: 2px; }
+  #plantBubble .bubble-date { font-size: 14px; color: #a89ec2; margin-top: 4px; }
+
+  /* ---------- fol playa panel ---------- */
+  #rainbowPanel {
+    margin-top: 22px;
+    background: radial-gradient(circle at 50% 35%, #241a4d 0%, #14102b 70%);
+    border-radius: 22px;
+    padding: 18px 14px 14px;
+    box-shadow: 0 8px 22px rgba(20,15,50,.4);
+    text-align: center;
+  }
+  #rbSvg { display:block; margin: 0 auto; max-width: 420px; width: 100%; height: auto; }
+  .rb-controls { display: flex; gap: 14px; justify-content: center; margin-top: 12px; }
+  .rb-controls button {
+    font-size: 20px; width: 58px; height: 44px;
+    background: #2b2158; color: #ffe9c9;
+    border: 1px solid #4a3d8a; border-radius: 999px;
+    cursor: pointer;
+  }
+  .rb-controls button:active { transform: scale(.94); }
+  #rainbowPanel a.play {
+    display: inline-block; margin-top: 12px;
+    font-family:'Trebuchet MS',Verdana,sans-serif;
+    font-size: 17px; color: #ffe9c9;
+    text-decoration: underline; text-decoration-color: #e878a8;
+  }
+
+  /* ---------- harvest ---------- */
+  .zoom-row { display: flex; gap: 10px; justify-content: center; margin: 14px 0 16px; flex-wrap: wrap; }
+  .zoom-btn {
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 18px; padding: 10px 22px;
+    border-radius: 999px; border: 2px solid var(--purple);
+    background: rgba(255,255,255,.7); color: var(--purple); cursor: pointer;
+  }
+  .zoom-btn.active { background: var(--purple); color: #fff; }
+  .harvest-stats {
+    display: flex; justify-content: center; gap: 18px;
+    font-size: 20px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  #harvestList {
+    list-style: none;
+    background: rgba(255,250,242,.95);
+    border-radius: 18px;
+    padding: 8px 18px;
+    box-shadow: 0 4px 14px rgba(90,40,110,.14);
+    max-height: 44vh;
+    overflow-y: auto;
+  }
+  #harvestList li {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px dashed #e4ddf5;
+    font-size: 19px;
+    user-select: text; -webkit-user-select: text;
+  }
+  #harvestList li:last-child { border-bottom: none; }
+  #harvestList .hbody { flex: 1; }
+  #harvestList .when { font-size: 14px; color: #a89ec2; display: block; }
+  #harvestEmpty { text-align: center; font-style: italic; color: #8a7fa8; padding: 16px; font-size: 18px; }
+  button.del {
+    background: none; border: none; cursor: pointer;
+    font-size: 17px; padding: 2px 6px; color: #b3405e;
+    opacity: .55; border-radius: 8px;
+  }
+  button.del:hover { opacity: 1; background: #f7e3e9; }
+
+  button.journal {
+    display: block; width: 100%;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 20px; padding: 14px; margin-top: 14px;
+    color: #10321f;
+    background: linear-gradient(135deg, #a4d982, #5eae62);
+    border: none; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(70,140,80,.35);
+  }
+  button.clearRing {
+    display: block; width: 100%;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 17px; padding: 12px; margin-top: 10px;
+    color: #b3405e;
+    background: transparent;
+    border: 1px solid #e3c3ce; border-radius: 14px; cursor: pointer;
+  }
+
+  /* ---------- year letter ---------- */
+  button.letter {
+    display: block; width: 100%;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+    font-size: 21px; padding: 15px; margin-top: 26px;
+    color: #3a2410;
+    background: linear-gradient(135deg, #ffd98e, #ffb45e);
+    border: none; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255,170,60,.4);
+  }
+  #letterBox {
+    display: none;
+    background: #fffaf2; border: 1px solid #e8dcc5;
+    border-radius: 18px; padding: 22px; margin-top: 16px;
+    font-size: 20px; white-space: pre-wrap;
+    box-shadow: 0 3px 12px rgba(120,80,0,.12);
+    user-select: text; -webkit-user-select: text;
+    max-height: 50vh; overflow-y: auto;
+  }
+  button.copy {
+    margin-top: 10px; font-size: 17px; padding: 10px 18px;
+    border-radius: 10px; border: 1px solid #c9b98f;
+    background: #fdf4e0; cursor: pointer;
+    font-family: 'Trebuchet MS', Verdana, sans-serif;
+  }
+  .center { text-align: center; }
+
+  #copyModal {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(30,15,50,.55);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #copyModal.show { display: flex; }
+  #copyModal textarea { width: 100%; max-width: 560px; height: 50vh; font-size: 18px; }
+  footer .foot-story { font-size: 16px; color: #5a7a5e; margin-bottom: 6px; }
+  footer .foot-services { font-size: 15px; color: #6b5f8d; margin-bottom: 6px; }
+  footer .foot-services a { color: var(--pink); text-decoration: underline; }
+  footer .foot-tag { font-size: 14px; color: #a89ec2; }
+  footer { text-align: center; margin-top: 48px; font-size: 15px; color: #7a6a96; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <h1 class="app-title">Breakfast Garden</h1>
+
+  <!-- ============ THE PICTURE ============ -->
+  <section id="heroPic">
+    <img src="hero.jpg" alt="The Breakfast Garden at dawn">
+  </section>
+
+  <p class="tagline">Your year, tended daily — harvested kindly.</p>
+  <div class="hero-date" id="today"></div>
+
+  <!-- ============ THREE TAP TILES ============ -->
+  <div class="tile-row">
+    <button class="tile" data-step="0" aria-label="One thing that grew">
+      <span class="t-ico">🌸</span>
+      <span class="t-name">One thing<br>that grew</span>
+      <span class="drop-underline accent-grew"></span>
+    </button>
+    <button class="tile" data-step="1" aria-label="One lesson">
+      <span class="t-ico">🍃</span>
+      <span class="t-name">One<br>lesson</span>
+      <span class="drop-underline accent-lesson"></span>
+    </button>
+    <button class="tile" data-step="2" aria-label="One seed">
+      <span class="t-ico">🫛</span>
+      <span class="t-name">One<br>seed</span>
+      <span class="drop-underline accent-seed"></span>
+    </button>
+  </div>
+  <p class="tile-hint">Tap one to begin your morning</p>
+
+  <!-- ============ ONE-QUESTION PANEL ============ -->
+  <div id="dropPanel">
+    <div class="dp-head">
+      <span id="dpIcon"></span>
+      <span id="dpName"></span>
+      <span class="drop-underline" id="dpLine"></span>
+      <small id="dpSub"></small>
+      <small id="dpCount"></small>
+    </div>
+    <textarea id="dpText"></textarea>
+    <div class="dp-btns">
+      <button class="ghost" id="skipBtn">Skip</button>
+      <button class="next" id="nextBtn">Next 🌿</button>
+    </div>
+  </div>
+  <div id="status"></div>
+
+  <!-- ============ GARDEN ============ -->
+  <section>
+    <h2 class="section-title">🪴 The Garden</h2>
+    <p class="section-sub">Each drop blooms in a petal. Tap a plant to revisit what you planted.</p>
+    <div id="gardenPanel">
+      <svg id="folSvg" viewBox="0 0 400 340" role="img" aria-label="Flower of Life garden">
+        <defs>
+          <radialGradient id="plotWash" cx="50%" cy="30%" r="90%">
+            <stop offset="0%" stop-color="#c4e79a"/>
+            <stop offset="100%" stop-color="#93cd6b"/>
+          </radialGradient>
+          <radialGradient id="glowG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fffde0" stop-opacity=".95"/>
+            <stop offset="60%" stop-color="#fff3a8" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#fff3a8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="340" fill="url(#plotWash)" rx="14"/>
+        <g id="folCircles" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.6"></g>
+        <g id="plantLayer"></g>
+      </svg>
+      <div id="plantBubble">
+        <div class="bubble-kind" id="bubbleKind"></div>
+        <div id="bubbleBody"></div>
+        <div class="bubble-date" id="bubbleDate"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOL PLAYA PORT ============ -->
+  <section>
+    <div id="rainbowPanel">
+      <svg id="rbSvg" viewBox="0 0 800 720" role="img" aria-label="The Flower of Life growing ring by ring in rainbow colors">
+        <g id="rbLayer"></g>
+      </svg>
+      <div class="rb-controls">
+        <button id="rbBack" title="Back 10 seconds">⏪</button>
+        <button id="rbPause" title="Pause / play">⏸</button>
+        <button id="rbFwd" title="Forward 10 seconds">⏩</button>
+      </div>
+      <a class="play" href="https://glowing-lily-4071f7.netlify.app/" target="_blank" rel="noopener">🎨 Click here to color the Flower and Fruit of Life! Coloring is a great way to take a break — it helps your body regulate and work more efficiently.</a>
+    </div>
+  </section>
+
+  <!-- ============ HARVEST ============ -->
+  <section>
+    <h2 class="section-title">🌾 The Harvest</h2>
+    <p class="section-sub">Zoom your year in and out — the rings of the same circle.</p>
+    <div class="zoom-row">
+      <button class="zoom-btn active" data-days="7">This week</button>
+      <button class="zoom-btn" data-days="30">This month</button>
+      <button class="zoom-btn" data-days="365">This year</button>
+    </div>
+    <div class="harvest-stats" id="harvestStats"></div>
+    <ul id="harvestList"><li id="harvestEmpty">Nothing in this ring yet — plant a drop above 🫛</li></ul>
+    <button class="journal" id="journalBtn">📓 Copy my entries for my journal</button>
+    <button class="clearRing" id="clearBtn">🧹 Compost everything in this ring</button>
+
+    <button class="letter" id="letterBtn">📜 Write my Year Letter</button>
+    <div id="letterBox"></div>
+    <div class="center"><button class="copy" id="copyLetterBtn" style="display:none">📋 Copy letter</button></div>
+  </section>
+
+    <footer>
+    <p class="foot-story">Made on a phone, off-grid in a food forest 🌺 — no power lines, just sunlight and soil.</p>
+    <p class="foot-services">
+      Carbon-neutral & carbon-negative <strong>audio editing</strong> and <strong>web building</strong>, from the forest to you.
+      Reach me: <a href="#" id="forestMail">contact me</a>
+    </p>
+    <p class="foot-tag">Breakfast Garden · a Netlify Unwrapped entry</p>
+  </footer>
+</div>
+
+<!-- ============ SEAL ANIMATION ============ -->
+<div id="sealOverlay">
+  <div id="sealScene">
+    <div class="candleUp">
+      <div class="flame"></div>
+      <div class="wick"></div>
+      <div class="waxBody"></div>
+    </div>
+    <div class="envelopeCard">
+      <div class="env-inner">Your words, folded for safekeeping…</div>
+      <div class="seal-msg" id="sealMsg"></div>
+      <div class="waxPour"></div>
+      <div class="waxPool"></div>
+      <div class="sealStamp">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <g fill="none" stroke="#ffe9c9" stroke-width="1.6">
+            <circle cx="20" cy="20" r="8"/>
+            <circle cx="20" cy="12" r="8"/><circle cx="27" cy="16" r="8"/>
+            <circle cx="27" cy="24" r="8"/><circle cx="20" cy="28" r="8"/>
+            <circle cx="13" cy="24" r="8"/><circle cx="13" cy="16" r="8"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="copyModal">
+  <textarea id="copyModalText" readonly></textarea>
+</div>
+
+<script>
+/* Breakfast Garden — app.js
+   Picture-first flow: tap a tile → one question at a time → Next walks
+   you through all three petals, ending on the seed. */
+
+/* ---------- identity ---------- */
+const KIND_META = {
+  grew:   { emoji: "🌸", label: "grew",    plant: "tulip",  icon: "🌸", name: "One thing that grew", sub: "a win, however small", accent: "accent-grew"   },
+  lesson: { emoji: "🍃", label: "lesson",  plant: "fern",   icon: "🍃", name: "One lesson",          sub: "what the soil taught you", accent: "accent-lesson" },
+  seed:   { emoji: "🫛", label: "seed",     plant: "sprout", icon: "🫛", name: "One seed",             sub: "a next step, or a wish for what's next", accent: "accent-seed" }
+};
+const STEPS = ["grew", "lesson", "seed"];
+
+let token = localStorage.getItem("bcg-token");
+if (!token) {
+  token = "t-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem("bcg-token", token);
+}
+
+let drops = [];
+let localFallback = false;
+try { drops = JSON.parse(localStorage.getItem("bcg-cache") || "[]"); } catch(e){}
+
+const $ = (id) => document.getElementById(id);
+const svgNS = "http://www.w3.org/2000/svg";
+
+$("today").textContent = new Date().toLocaleDateString(undefined,
+  { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+function cacheLocal() {
+  localStorage.setItem("bcg-cache", JSON.stringify(dedupe(drops).slice(-500)));
+}
+function setStatus(msg, cls) {
+  $("status").textContent = msg;
+  $("status").className = cls || "";
+}
+
+/* never show the same entry twice */
+function dedupe(list) {
+  const seen = new Set();
+  const out = [];
+  for (const d of list) {
+    const key = (d.id || "") + "|" + d.kind + "|" + d.body + "|" +
+                String(d.created_at || "").slice(0, 16);
+    if (!seen.has(key)) { seen.add(key); out.push(d); }
+  }
+  out.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  return out;
+}
+
+/* ---------- one-question flow ---------- */
+let stepIdx = 0;
+const answers = { grew: "", lesson: "", seed: "" };
+
+function showStep() {
+  const kind = STEPS[stepIdx];
+  const meta = KIND_META[kind];
+  $("dropPanel").classList.add("open");
+  $("dpIcon").textContent = meta.icon;
+  $("dpName").textContent = meta.name;
+  $("dpLine").className = "drop-underline " + meta.accent;
+  $("dpSub").textContent = meta.sub;
+  $("dpCount").textContent = `petal ${stepIdx + 1} of 3`;
+  $("dpText").value = answers[kind] || "";
+  $("nextBtn").textContent = (stepIdx === STEPS.length - 1) ? "Plant it 🕯️" : "Next 🌿";
+  $("dpText").focus();
+}
+function storeCurrent() {
+  const kind = STEPS[stepIdx];
+  answers[kind] = $("dpText").value.trim();
+}
+
+document.querySelectorAll(".tile").forEach(tile => {
+  tile.addEventListener("click", () => {
+    stepIdx = Number(tile.dataset.step);
+    showStep();
+  });
+});
+$("skipBtn").addEventListener("click", () => {
+  storeCurrent();
+  advance();
+});
+$("nextBtn").addEventListener("click", () => {
+  storeCurrent();
+  advance();
+});
+function advance() {
+  if (stepIdx < STEPS.length - 1) {
+    stepIdx++;
+    showStep();
+  } else {
+    finishDrop();
+  }
+}
+
+/* ---------- seal animation: slow, oozy ---------- */
+function playSeal() {
+  return new Promise((resolve) => {
+    const scene = $("sealScene");
+    scene.classList.remove("folded","lit","pouring","pooling","stamped");
+    $("sealMsg").textContent = "";
+    const overlay = $("sealOverlay");
+    overlay.classList.add("show");
+    requestAnimationFrame(() => {
+      overlay.classList.add("fadein");
+      scene.classList.add("folded");
+    });
+
+    setTimeout(() => scene.classList.add("lit"),       1000);
+    setTimeout(() => {
+      scene.classList.add("pouring");
+      $("sealMsg").textContent = "the wax is melting… slow, like morning";
+    }, 1800);
+    setTimeout(() => scene.classList.add("pooling"),   3400);
+    setTimeout(() => {
+      scene.classList.add("stamped");
+      $("sealMsg").textContent = "sealed with care 🕯️";
+    }, 4900);
+    setTimeout(() => overlay.classList.remove("fadein"), 7000);
+    setTimeout(() => {
+      overlay.classList.remove("show");
+      resolve();
+    }, 7600);
+  });
+}
+
+/* ---------- plant the finished drop ---------- */
+async function finishDrop() {
+  const filled = STEPS
+    .map(kind => ({ kind, body: answers[kind] }))
+    .filter(f => f.body);
+  if (!filled.length) {
+    setStatus("Even one tiny thing counts 🫛 — fill at least one petal.", "err");
+    return;
+  }
+
+  $("dropPanel").classList.remove("open");
+  setStatus("Sealing your words… 🕯️", "");
+
+  const saves = filled.map(f =>
+    fetch("/api/drops", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, kind: f.kind, body: f.body })
+    })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .catch(() => ({ // local preview fallback: never lose her words
+      id: "local-" + Date.now() + Math.random().toString(36).slice(2,5),
+      kind: f.kind,
+      body: f.body,
+      created_at: new Date().toISOString()
+    }))
+  );
+
+  const [saved] = await Promise.all([Promise.all(saves), playSeal()]);
+
+  drops = dedupe(drops.concat(saved));
+  answers.grew = ""; answers.lesson = ""; answers.seed = "";
+  cacheLocal();
+  renderAll();
+
+  if (localFallback || saved.some(d => String(d.id).startsWith("local-"))) {
+    setStatus("🫛 Saved on this device for now — it will live in the database once deployed.", "");
+  } else {
+    setStatus("Sealed & planted. Your garden remembers. 🕯️🌷", "ok");
+  }
+}
+
+/* ---------- load from database ---------- */
+async function loadDrops() {
+  try {
+    const res = await fetch("/api/drops?token=" + encodeURIComponent(token));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    drops = dedupe(await res.json());
+    localFallback = false;
+    cacheLocal();
+  } catch (e) {
+    localFallback = true;
+    drops = dedupe(drops);
+  }
+  renderAll();
+  if (localFallback) {
+    setStatus("🌿 Local preview mode — the database wakes after deploy. (Entries are kept on this device for now.)", "");
+  }
+}
+
+/* ---------- Flower of Life spots (garden) ---------- */
+const CX = 200, CY = 165, R = 46;
+(function drawFoL() {
+  const g = $("folCircles");
+  let circles = `<circle cx="${CX}" cy="${CY}" r="${R}"/>`;
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    const x = CX + R * Math.cos(a), y = CY + R * Math.sin(a);
+    circles += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}"/>`;
+  }
+  g.innerHTML = circles;
+})();
+
+const SPOTS = (function () {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    pts.push({ x: CX + R * Math.cos(a),     y: CY + R * Math.sin(a) });     // petal center
+    pts.push({ x: CX + 2 * R * Math.cos(a),  y: CY + 2 * R * Math.sin(a) }); // petal tip
+  }
+  return pts; // 12 spots
+})();
+
+/* /* ---------- hand-drawn botanical plants (no emojis, no clip-art) ---------- */
+const OUTLINE = "#24512b";
+
+const PLANTS = {
+  /* "grew" — a layered plumeria-style bloom, five petals with a golden heart */
+  tulip(x, y, hue) {
+    const t = y - 66; // stem top
+    return `
+      <ellipse cx="${x}" cy="${y-2}" rx="16" ry="4.5" fill="#5a4432" opacity=".35"/>
+      <path d="M${x},${y} C${x-3},${y-22} ${x+4},${y-44} ${x-1},${t}"
+            fill="none" stroke="#2f6b3a" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M${x-1},${y-13} C${x-22},${y-23} ${x-30},${y-44} ${x-24},${y-58}
+               C${x-16},${y-44} ${x-9},${y-27} ${x-1},${y-13} Z"
+            fill="#5eae62" stroke="${OUTLINE}" stroke-width="1.1"/>
+      <path d="M${x+1},${y-9} C${x+20},${y-26} ${x+28},${y-48} ${x+19},${y-61}
+               C${x+12},${y-45} ${x+6},${y-26} ${x+1},${y-9} Z"
+            fill="#7ec57e" stroke="${OUTLINE}" stroke-width="1.1"/>
+      <g stroke="${OUTLINE}" stroke-width="1.2">
+        <path d="M${x-1},${t} C${x-17},${t-4} ${x-21},${t-20} ${x-10},${t-31}
+                 C${x-3},${t-22} ${x-1},${t-10} ${x-1},${t} Z" fill="${hue}"/>
+        <path d="M${x-1},${t} C${x+15},${t-4} ${x+19},${t-20} ${x+8},${t-31}
+                 C${x+1},${t-22} ${x-1},${t-10} ${x-1},${t} Z" fill="${hue}"/>
+        <path d="M${x-1},${t} C${x-11},${t-14} ${x-10},${t-31} ${x-1},${t-39}
+                 C${x+8},${t-31} ${x+9},${t-14} ${x-1},${t} Z"
+              fill="${hue}" opacity=".92"/>
+      </g>
+      <circle cx="${x-1}" cy="${t-15}" r="4" fill="#ffd166"/>
+      <path d="M${x-1},${t} C${x-5},${t-10} ${x-5},${t-23} ${x-2},${t-30}"
+            fill="none" stroke="${OUTLINE}" stroke-width=".8" opacity=".4"/>`;
+  },
+
+  /* "lesson" — a fern with a fiddlehead curl and leaflets along a living frond */
+  fern(x, y) {
+    let pins = "";
+    for (let i = 1; i <= 7; i++) {
+      const tt = i / 8;
+      const fx = x + tt * 40 + Math.sin(tt * 5) * 5;
+      const fy = y - 8 - tt * 56 + Math.sin(tt * 3.4) * 4;
+      const L = (11 - i * 1.1).toFixed(1);
+      const px = fx.toFixed(1), py = fy.toFixed(1);
+      pins += `
+        <path d="M${px},${py} Q${(fx + (11-i*1.1)*.9).toFixed(1)},${(fy-(11-i*1.1)*.45).toFixed(1)} ${(fx+(11-i*1.1)*1.5).toFixed(1)},${(fy-(11-i*1.1)*.7).toFixed(1)}"
+              stroke="#5eae62" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M${px},${py} Q${(fx-(11-i*1.1)*.9).toFixed(1)},${(fy-(11-i*1.1)*.35).toFixed(1)} ${(fx-(11-i*1.1)*1.4).toFixed(1)},${(fy-(11-i*1.1)*.55).toFixed(1)}"
+              stroke="#7ec57e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    }
+    return `
+      <ellipse cx="${x+2}" cy="${y-1}" rx="14" ry="4" fill="#5a4432" opacity=".35"/>
+      <path d="M${x},${y} C${x+4},${y-24} ${x+18},${y-44} ${x+40},${y-62}"
+            fill="none" stroke="#2f6b3a" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M${x},${y} C${x+8},${y-30} ${x+4},${y-46} ${x+9},${y-52}
+               C${x+12},${y-58} ${x+5},${y-63} ${x+2},${y-58}"
+            fill="none" stroke="#3a8248" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M${x},${y} C${x-10},${y-18} ${x-16},${y-34} ${x-13},${y-48}
+               C${x-11},${y-40} ${x-6},${y-19} ${x},${y} Z"
+            fill="#5eae62" stroke="${OUTLINE}" stroke-width="1"/>
+      ${pins}`;
+  },
+
+  /* "seed" — a glowing seedling: curled shoot, soil mound, twin cotyledons */
+  sprout(x, y) {
+    return `
+      <circle cx="${x}" cy="${y-26}" r="24" fill="url(#glowG)" class="glowPulse"/>
+      <ellipse cx="${x}" cy="${y-1}" rx="13" ry="4.5" fill="#5a4432" opacity=".5"/>
+      <path d="M${x},${y-2} C${x-1},${y-16} ${x+2},${y-28} ${x+4},${y-42}
+               C${x+5},${y-50} ${x-3},${y-52} ${x-4},${y-46}
+               C${x-4.5},${y-43} ${x-1},${y-42} ${x+1},${y-44}"
+            fill="none" stroke="#5eae62" stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse cx="${x-9}" cy="${y-40}" rx="9" ry="5" fill="#7ec57e"
+               stroke="${OUTLINE}" stroke-width="1" transform="rotate(-26 ${x-9} ${y-40})"/>
+      <ellipse cx="${x+9}" cy="${y-34}" rx="8" ry="4.5" fill="#5eae62"
+               stroke="${OUTLINE}" stroke-width="1" transform="rotate(22 ${x+9} ${y-34})"/>`;
+  }
+}
+function renderGarden() {
+  const layer = $("plantLayer");
+  layer.innerHTML = "";
+  const recent = drops.slice(-12);
+  recent.forEach((d, i) => {
+    const spot = SPOTS[i % SPOTS.length];
+    const meta = KIND_META[d.kind] || KIND_META.seed;
+
+    /* she grows: fresh drops arrive small, reach full height in ~6 days */
+    const ageDays = (Date.now() - Date.parse(d.created_at)) / 86400000 || 0;
+    const scale = Math.max(.55, Math.min(1, .55 + ageDays / 6));
+    const lean = (Math.random() * 8 - 4).toFixed(1);
+    const gy = spot.y + 18;
+
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("class", "plantG");
+
+    const growth = document.createElementNS(svgNS, "g");
+    growth.setAttribute("transform",
+      `translate(${spot.x} ${gy}) rotate(${lean}) scale(${scale.toFixed(3)}) translate(${-spot.x} ${-gy})`);
+
+    const art = document.createElementNS(svgNS, "g");
+    art.setAttribute("class", "plantSway");
+    art.style.animationDuration = (4.6 + Math.random() * 2.4).toFixed(1) + "s";
+    art.style.animationDelay = (-Math.random() * 4).toFixed(1) + "s";
+
+    if (meta.plant === "tulip")      art.innerHTML = PLANTS.tulip(spot.x, gy, "#e878a8");
+    else if (meta.plant === "fern")  art.innerHTML = PLANTS.fern(spot.x, gy);
+    else                             art.innerHTML = PLANTS.sprout(spot.x, gy);
+
+    const hit = document.createElementNS(svgNS, "circle");
+    hit.setAttribute("cx", spot.x);
+    hit.setAttribute("cy", spot.y - 26);
+    hit.setAttribute("r", "30");
+    hit.setAttribute("fill", "rgba(0,0,0,0)");
+    hit.setAttribute("pointer-events", "all");
+    hit.setAttribute("class", "hitTarget");
+
+    growth.appendChild(art);
+    g.appendChild(growth);
+    g.appendChild(hit);
+    g.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      showBubble(d);
+    });
+    layer.appendChild(g);
+  });
+}
+function showBubble(d) {
+  const meta = KIND_META[d.kind] || KIND_META.seed;
+  $("bubbleKind").textContent = meta.emoji + " " + meta.label;
+  $("bubbleBody").textContent = d.body;
+  $("bubbleDate").textContent = new Date(d.created_at).toLocaleDateString(undefined,
+    { month: "short", day: "numeric", year: "numeric" });
+  $("plantBubble").style.display = "block";
+}
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (!(t.closest && (t.closest("#plantBubble") || t.closest(".plantG")))) {
+    $("plantBubble").style.display = "none";
+  }
+});
+
+/* ---------- delete helpers ---------- */
+async function deleteDrop(drop) {
+  drops = drops.filter(d => d !== drop);
+  cacheLocal();
+  renderAll();
+  try {
+    await fetch("/api/drops?id=" + encodeURIComponent(drop.id) + "&token=" + encodeURIComponent(token),
+      { method: "DELETE" });
+  } catch (e) { /* fine in preview mode */ }
+  if (!String(drop.id).startsWith("local-")) {
+    setStatus("Composted that one 🍂", "ok");
+  }
+}
+
+/* ---------- harvest ---------- */
+let zoomDays = 7;
+document.querySelectorAll(".zoom-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".zoom-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    zoomDays = Number(btn.dataset.days);
+    renderHarvest();
+  });
+});
+
+function currentView() {
+  const cutoff = Date.now() - zoomDays * 86400000;
+  return drops.filter(d => new Date(d.created_at).getTime() >= cutoff);
+}
+
+function renderHarvest() {
+  const view = currentView();
+  const stats = { grew: 0, lesson: 0, seed: 0 };
+  view.forEach(d => { if (stats[d.kind] !== undefined) stats[d.kind]++; });
+
+  $("harvestStats").innerHTML =
+    `<span>🌸 ${stats.grew} grew</span> <span>🍃 ${stats.lesson} lessons</span> <span>🫛 ${stats.seed} seeds</span>`;
+
+  const list = $("harvestList");
+  if (!view.length) {
+    list.innerHTML = `<li id="harvestEmpty">Nothing in this ring yet — plant a drop above 🫛</li>`;
+    return;
+  }
+  list.innerHTML = "";
+  view.slice().reverse().forEach(d => {
+    const meta = KIND_META[d.kind] || KIND_META.seed;
+    const li = document.createElement("li");
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.title = "Compost this entry";
+    del.textContent = "🗑️";
+    del.addEventListener("click", () => deleteDrop(d));
+
+    const body = document.createElement("span");
+    body.className = "hbody";
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = new Date(d.created_at).toLocaleDateString(undefined,
+      { weekday: "short", month: "short", day: "numeric" });
+    body.appendChild(document.createTextNode(meta.emoji + " " + d.body + " "));
+    body.appendChild(when);
+
+    li.appendChild(body);
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+  list.scrollTop = 0;
+}
+
+/* compost everything currently in view */
+$("clearBtn").addEventListener("click", async () => {
+  const view = currentView();
+  if (!view.length) {
+    setStatus("This ring is already bare 🍂", "");
+    return;
+  }
+  const ok = window.confirm(`Compost all ${view.length} entr${view.length === 1 ? "y" : "ies"} in this ring? This can't be undone.`);
+  if (!ok) return;
+  for (const d of view) {
+    drops = drops.filter(x => x !== d);
+    try {
+      await fetch("/api/drops?id=" + encodeURIComponent(d.id) + "&token=" + encodeURIComponent(token),
+        { method: "DELETE" });
+    } catch (e) {}
+  }
+  cacheLocal();
+  renderAll();
+  setStatus(`Composted ${view.length} 🍂 — the soil thanks you.`, "ok");
+});
+
+/* ---------- journal copy ---------- */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const modal = $("copyModal");
+    $("copyModalText").value = text;
+    modal.classList.add("show");
+    $("copyModalText").select();
+    const close = () => modal.classList.remove("show");
+    modal.onclick = close;
+    return false;
+  }
+}
+
+$("journalBtn").addEventListener("click", async () => {
+  const view = currentView();
+  if (!view.length) {
+    setStatus("Nothing in this ring to copy yet 🫛", "err");
+    return;
+  }
+  const names = { 7: "This week", 30: "This month", 365: "This year" };
+  const now = new Date();
+  let text = `Breakfast Garden — ${names[zoomDays] || "entries"}\n${now.toLocaleDateString(undefined,{month:"long", day:"numeric", year:"numeric"})}\n\n`;
+  view.slice().reverse().forEach(d => {
+    const meta = KIND_META[d.kind] || KIND_META.seed;
+    const when = new Date(d.created_at).toLocaleDateString(undefined,
+      { month: "short", day: "numeric" });
+    text += `${when} ${meta.emoji} ${d.body}\n`;
+  });
+  const ok = await copyText(text);
+  if (ok) {
+    $("journalBtn").textContent = "✅ Copied — paste into your journal";
+    setTimeout(() => $("journalBtn").textContent = "📓 Copy my entries for my journal", 2000);
+  }
+});
+
+/* ---------- year letter ---------- */
+$("letterBtn").addEventListener("click", () => {
+  const now = new Date();
+  const year = drops.filter(d => new Date(d.created_at).getFullYear() === now.getFullYear());
+  const by = k => year.filter(d => d.kind === k).map(d => d.body);
+
+  if (!year.length) {
+    $("letterBox").style.display = "block";
+    $("letterBox").textContent = "The letter is waiting for its first seeds — plant a few drops and try again 🫛";
+    return;
+  }
+
+  const grew = by("grew"), lessons = by("lesson"), seeds = by("seed");
+  let letter = `Dear ${now.getFullYear()} me,\n\n`;
+
+  letter += `This year, ${grew.length} thing${grew.length === 1 ? "" : "s"} grew:\n`;
+  grew.forEach(t => letter += `  🌸 ${t}\n`);
+
+  if (lessons.length) {
+    letter += `\nThe soil taught me:\n`;
+    lessons.forEach(t => letter += `  🍃 ${t}\n`);
+  }
+  if (seeds.length) {
+    letter += `\nAnd I'm planting these for what's next:\n`;
+    seeds.forEach(t => letter += `  🫛 ${t}\n`);
+  }
+  letter += `\nA garden is not made in a day. Neither was this year.\nWith love, from the garden.`;
+
+  $("letterBox").style.display = "block";
+  $("letterBox").textContent = letter;
+  $("copyLetterBtn").style.display = "inline-block";
+});
+
+$("copyLetterBtn").addEventListener("click", async () => {
+  const ok = await copyText($("letterBox").textContent);
+  if (ok) {
+    $("copyLetterBtn").textContent = "✅ Copied!";
+    setTimeout(() => $("copyLetterBtn").textContent = "📋 Copy letter", 1600);
+  }
+});
+
+/* ---------- boot ---------- */
+function renderAll() { renderGarden(); renderHarvest(); }
+drops = dedupe(drops);
+renderAll();
+loadDrops();
+
+/* ---------- fol playa port: rainbow Flower of Life, looping ----------
+   Faithful mini-port of the playa's map: same lattice (every center
+   one radius from its neighbors), same dash trick (circles grow
+   tip-first), one rainbow color per ring, hold, great rewind, forever. */
+(function folPlayaPort() {
+  const layer = $("rbLayer");
+  if (!layer) return;
+
+  const CXX = 400, CYY = 360;
+  const R = 77, RF = 77;
+  const SQ3 = Math.sqrt(3) / 2;
+
+  /* the playa's thirteen rainbow hues */
+  const COLS = [
+    [346,100,45],[8,100,66],[61,100,53],[135,100,45],[183,100,58],
+        [263,100,80],[254,100,78],[300,91,69],[307,100,81],[35,100,60],
+    [160,100,50],[175,100,55],[45,100,60]
+  ];
+  const hsl = k => { const c = COLS[k % 13]; return `hsl(${c[0]}, ${c[1]}%, ${c[2]}%)`; };
+
+  /* the hexagonal lattice */
+  function latXY(q, r) { return [CXX + R * (q + r / 2), CYY + R * SQ3 * r]; }
+  function latRing(q, r) { return (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2; }
+  function latAngle(q, r) { const [x, y] = latXY(q, r); return Math.atan2(y - CYY, x - CXX); }
+  function ringPoints(n) {
+    const pts = [];
+    for (let q = -n; q <= n; q++) for (let r = -n; r <= n; r++)
+      if (latRing(q, r) === n) pts.push([q, r]);
+    pts.sort((a, b) => latAngle(a[0], a[1]) - latAngle(b[0], b[1]));
+    return pts;
+  }
+  const valleys    = ringPoints(2).filter(([q, r]) => Math.hypot(q + r / 2, SQ3 * r) < 1.9);
+  const alignedPts = ringPoints(2).filter(([q, r]) => Math.hypot(q + r / 2, SQ3 * r) > 1.9);
+  const farCorners= ringPoints(4).filter(([q, r]) => Math.hypot(q + r / 2, SQ3 * r) > 3.9);
+
+  /* the grand finale: 13 big tangent circles */
+  function fruitCenters() {
+    const pts = [[CXX, CYY]];
+    for (let k = 0; k < 6; k++) {
+      const a = k * 60 * Math.PI / 180;
+      pts.push([CXX + Math.cos(a) * 2 * RF, CYY + Math.sin(a) * 2 * RF]);
+      pts.push([CXX + Math.cos(a) * 4 * RF, CYY + Math.sin(a) * 4 * RF]);
+    }
+    return pts;
+  }
+
+  /* the soft glow every solid wears */
+  const rbSvg = document.getElementById("rbSvg");
+  const rbDefs = document.createElementNS(svgNS, "defs");
+  rbDefs.innerHTML =
+    '<filter id="solidGlow" x="-60%" y="-60%" width="220%" height="220%">' +
+    '<feGaussianBlur stdDeviation="5" result="b"/>' +
+    '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+    '</filter>';
+  rbSvg.insertBefore(rbDefs, rbSvg.firstChild);
+
+  /* elemental dress */
+  const ELEM = {
+    fire:  "hsl(8, 100%, 60%)",
+    air:   "hsl(200, 100%, 82%)",
+    earth: "hsl(135, 100%, 45%)",
+    spirit:"hsl(285, 100%, 88%)"
+  };
+  const FACE = {
+    fire:  "hsla(8, 100%, 55%, .22)",
+    air:   "hsla(200, 100%, 82%, .18)",
+    earth: "hsla(135, 100%, 45%, .20)",
+    spirit:"hsla(285, 100%, 88%, .16)"
+  };
+
+  /* ===== MASTER CLOCK — pausable, seekable, looping ===== */
+  const CYCLE = 82700;                 // one full breath
+  let clock = 0, playing = true, lastTs = null, tweens = [];
+
+  const easeIO = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const TW = (set, from, to, t0, dur) => tweens.push({ set, from, to, t0, dur });
+
+  function frame(now) {
+    if (lastTs == null) lastTs = now;
+    const dt = now - lastTs; lastTs = now;
+    if (playing) {
+      clock += dt;
+      if (clock >= CYCLE) startCycle();        // the great rebirth
+    }
+    for (const tw of tweens) {
+      const p = Math.min(1, Math.max(0, (clock - tw.t0) / tw.dur));
+      tw.set(tw.from + (tw.to - tw.from) * easeIO(p));
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function startCycle() {
+    clock = 0;
+    tweens = [];
+    layer.innerHTML = "";
+    layer.style.opacity = 1;
+    build();
+  }
+
+  /* helpers on the clock */
+  function ringPts6(dist) {
+    const pts = [];
+    for (let k = 0; k < 6; k++) {
+      const a = k * 60 * Math.PI / 180;
+      pts.push([CXX + Math.cos(a) * dist * RF, CYY + Math.sin(a) * dist * RF]);
+    }
+    return pts;
+  }
+  function openTri(dist, odd) {
+    const pts = [];
+    for (let k = odd; k < 6; k += 2) {
+      const a = k * 60 * Math.PI / 180;
+      pts.push([CXX + Math.cos(a) * dist * RF, CYY + Math.sin(a) * dist * RF]);
+    }
+    return pts;
+  }
+  function pathD(pts, close) {
+    return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + (close ? " Z" : "");
+  }
+  function growShape(group, tag, attrs, stroke, w, ms, op) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    el.setAttribute("fill", "none");
+    el.setAttribute("stroke", stroke);
+    el.setAttribute("stroke-width", w);
+    el.style.opacity = op;
+    group.appendChild(el);
+    const L = (tag === "line")
+      ? Math.hypot(attrs.x2 - attrs.x1, attrs.y2 - attrs.y1)
+      : el.getTotalLength();
+    el.__L = L; el.__dur = ms;
+    el.style.strokeDasharray = L;
+    el.style.strokeDashoffset = L;
+    return el;
+  }
+  function glowFace(group, pts, faceColor) {
+    const f = document.createElementNS(svgNS, "polygon");
+    f.setAttribute("points", pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+    f.setAttribute("fill", faceColor);
+    f.setAttribute("stroke", "none");
+    f.style.fillOpacity = 0;
+    group.appendChild(f);
+    return f;
+  }
+  function solidGroup() {
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("filter", "url(#solidGlow)");
+    layer.appendChild(g);
+    return g;
+  }
+  function drawSweep(els, atMs, stag) {
+    els.forEach((el, k) =>
+      TW(v => el.style.strokeDashoffset = v, el.__L, 0, atMs + k * stag, el.__dur));
+  }
+  const fadeIn = (el, at, dur) => TW(v => el.style.fillOpacity = v, 0, 1, at, dur || 1600);
+  const bowOut  = (g, at)     => TW(v => g.style.opacity = v, 1, 0, at, 3200);
+
+  /* ===== the dodecahedron, built from PHI ===== */
+  const PHI = (1 + Math.sqrt(5)) / 2, IP5 = 1 / PHI;
+  const DODE_V = [
+    [ 1, 1, 1],[ 1, 1,-1],[ 1,-1, 1],[ 1,-1,-1],
+    [-1, 1, 1],[-1, 1,-1],[-1,-1, 1],[-1,-1,-1],
+    [0,  IP5, PHI],[0,  IP5,-PHI],[0, -IP5, PHI],[0, -IP5,-PHI],
+    [ IP5, PHI, 0],[ IP5,-PHI, 0],[-IP5, PHI, 0],[-IP5,-PHI, 0],
+    [ PHI, 0,  IP5],[ PHI, 0,-IP5],[-PHI, 0,  IP5],[-PHI, 0,-IP5]
+  ];
+  function edgesByDistance(V, len) {
+    const E = [];
+    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) {
+      const d2 = (V[i][0]-V[j][0])**2 + (V[i][1]-V[j][1])**2 + (V[i][2]-V[j][2])**2;
+      if (Math.abs(d2 - len*len) < 1e-6) E.push([i, j]);
+    }
+    return E;
+  }
+  function projectFiveFold(V, reach, rotDeg) {
+    const d3 = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const m = Math.hypot(1, PHI);
+    const w = [0, 1/m, PHI/m];
+    const u = [1, 0, 0];
+    const cr = [w[1]*u[2]-w[2]*u[1], w[2]*u[0]-w[0]*u[2], w[0]*u[1]-w[1]*u[0]];
+    let far = 0;
+    const flat = V.map(p => {
+      const x = d3(p,u), y = d3(p,cr), z = d3(p,w);
+      far = Math.max(far, Math.hypot(x,y));
+      return [x,y,z];
+    });
+    const s = reach/far, a = rotDeg*Math.PI/180, co = Math.cos(a), si = Math.sin(a);
+    return flat.map(([x,y,z]) => [CXX + s*(x*co - y*si), CYY + s*(x*si + y*co), z]);
+  }
+  function fiveFoldPose(V, len, reach) {
+    const P0 = projectFiveFold(V, 1, 0);
+    let k = 0, mx = 0;
+    P0.forEach((p,i) => {
+      const r = Math.hypot(p[0]-CXX, p[1]-CYY);
+      if (r > mx) { mx = r; k = i; }
+    });
+    const rot = -Math.atan2(P0[k][1]-CYY, P0[k][0]-CXX) * 180/Math.PI;
+    const P = projectFiveFold(V, reach, rot);
+    const apo = reach * Math.sqrt(3)/2;
+    const rHex = t => {
+      const d = Math.abs(((t+30)%360+360)%60-30);
+      return apo / Math.cos(d*Math.PI/180);
+    };
+    let sc = Infinity;
+    P.forEach(p => {
+      const dx = p[0]-CXX, dy = p[1]-CYY;
+      const r = Math.hypot(dx,dy) || 1e-9, t = Math.atan2(dy,dx)*180/Math.PI;
+      sc = Math.min(sc, rHex(t)/r);
+    });
+    return { rot, sc };
+  }
+  function dodecaBuild() {
+    const pose = fiveFoldPose(DODE_V, 2*IP5, 4*RF);
+    const P = projectFiveFold(DODE_V, 4*RF*pose.sc, pose.rot);
+    const E = edgesByDistance(DODE_V, 2*IP5);
+    const g = solidGroup();
+    const aura = document.createElementNS(svgNS, "circle");
+    aura.setAttribute("cx", CXX); aura.setAttribute("cy", CYY);
+    aura.setAttribute("r", (4*RF*pose.sc*0.95).toFixed(1));
+    aura.setAttribute("fill", FACE.spirit);
+    aura.setAttribute("stroke", "none");
+    aura.style.fillOpacity = 0;
+    g.appendChild(aura);
+    const out = [];
+    E.map(([i,j]) => ({ a:P[i], b:P[j], z:(P[i][2]+P[j][2])/2 }))
+     .sort((p,q) => p.z-q.z)
+     .forEach(e => {
+       const front = e.z > 0;
+       out.push(growShape(g, "line", {
+         x1: e.a[0].toFixed(1), y1: e.a[1].toFixed(1),
+         x2: e.b[0].toFixed(1), y2: e.b[1].toFixed(1)
+       }, ELEM.spirit, front ? 3 : 1.8, 1100, front ? .9 : .5));
+     });
+    return { els: out, aura: aura };
+  }
+
+  /* one circle, born hidden, ready to grow */
+  function born(x, y, radius, k, w, ms) {
+    const c = document.createElementNS(svgNS, "circle");
+    c.setAttribute("fill", "none");
+    c.setAttribute("stroke-linecap", "round");
+    c.setAttribute("cx", x.toFixed(1));
+    c.setAttribute("cy", y.toFixed(1));
+    c.setAttribute("r", radius);
+    c.setAttribute("stroke", hsl(k));
+    c.setAttribute("stroke-width", w);
+    c.style.opacity = .95;
+    const circ = 2 * Math.PI * radius;
+    c.__L = circ; c.__dur = ms;
+    c.style.strokeDasharray = circ;
+    c.style.strokeDashoffset = circ;
+    return c;
+  }
+
+  /* ===== build one full cycle (the old play(), now on the clock) ===== */
+  function build() {
+    const mk = (pts, k, radius, w, ms) => {
+      const els = pts.map(([x, y]) => born(x, y, radius, k, w, ms));
+      els.forEach(e => layer.appendChild(e));
+      return els;
+    };
+
+    const seed   = mk([[CXX, CYY]].concat(ringPoints(1).map(([q, r]) => latXY(q, r))), 0, R, 1.7, 750);
+    const egg    = mk(valleys.map(([q, r]) => latXY(q, r)),    1, R, 1.7, 750);
+    const fruit  = mk(alignedPts.map(([q, r]) => latXY(q, r)), 2, R, 1.7, 750);
+    const flower = mk(ringPoints(3).map(([q, r]) => latXY(q, r)), 3, R, 1.7, 750);
+    const far    = mk(farCorners.map(([q, r]) => latXY(q, r)), 4, R, 1.7, 750);
+    const grand  = mk(fruitCenters(), 5, RF, 2.6, 900);
+
+    const story = [seed, egg, fruit, flower, far];
+
+    drawSweep(seed,     0, 280);
+    drawSweep(egg,   6000, 280);
+    drawSweep(fruit, 10000, 280);
+    drawSweep(flower,14000, 160);
+    drawSweep(far,   19000, 280);
+
+    /* the finale: the story softens, the grand fruit blooms */
+    story.forEach(els => els.forEach(e =>
+      TW(v => e.style.opacity = v, .95, .7, 24000, 2400)));
+    drawSweep(grand, 24000, 320);
+
+    /* METATRON'S CUBE */
+    const metroG = solidGroup();
+    const metro = [];
+    {
+      const pts = fruitCenters();
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        metro.push(growShape(metroG, "line", {
+          x1: pts[i][0].toFixed(1), y1: pts[i][1].toFixed(1),
+          x2: pts[j][0].toFixed(1), y2: pts[j][1].toFixed(1)
+        }, "hsl(250, 55%, 85%)", 1.1, 480, .8));
+      }
+    }
+    drawSweep(metro, 29000, 26);
+
+    /* FIRE — the star tetrahedron */
+    const tetraG = solidGroup();
+    const tetraFaces = [
+      glowFace(tetraG, openTri(2, 1), FACE.fire),
+      glowFace(tetraG, openTri(2, 0), FACE.fire),
+      glowFace(tetraG, openTri(4, 1), FACE.fire),
+      glowFace(tetraG, openTri(4, 0), FACE.fire)
+    ];
+    const tetra1 = [
+      growShape(tetraG, "path", { d: pathD(openTri(2, 0), true) }, ELEM.fire, 3, 1400, .9),
+      growShape(tetraG, "path", { d: pathD(openTri(2, 1), true) }, ELEM.fire, 3, 1400, .9)
+    ];
+    const tetra2 = [
+      growShape(tetraG, "path", { d: pathD(openTri(4, 0), true) }, ELEM.fire, 3, 1400, .9),
+      growShape(tetraG, "path", { d: pathD(openTri(4, 1), true) }, ELEM.fire, 3, 1400, .9)
+    ];
+    drawSweep(tetra1, 33000, 600);
+    TW(v => tetraFaces[0].style.fillOpacity = v, 0, 1, 33800, 1600);
+    TW(v => tetraFaces[1].style.fillOpacity = v, 0, 1, 34400, 1600);
+    drawSweep(tetra2, 39000, 600);
+    TW(v => tetraFaces[2].style.fillOpacity = v, 0, 1, 39800, 1600);
+    TW(v => tetraFaces[3].style.fillOpacity = v, 0, 1, 40400, 1600);
+
+    /* AIR — the octahedron */
+    const octaG = solidGroup();
+    const octaFace = glowFace(octaG, ringPts6(4), FACE.air);
+    const octaRim   = growShape(octaG, "path", { d: pathD(ringPts6(4), true) }, ELEM.air, 3, 1400, .9);
+    const octaBack  = growShape(octaG, "path", { d: pathD(openTri(4, 1), true) }, ELEM.air, 1.8, 900, .5);
+    const octaFront = growShape(octaG, "path", { d: pathD(openTri(4, 0), true) }, ELEM.air, 3, 900, .9);
+    drawSweep([octaRim, octaBack, octaFront], 45000, 700);
+    TW(v => octaFace.style.fillOpacity = v, 0, 1, 45700, 1600);
+
+    /* EARTH — the hexahedron */
+    const hexaG = solidGroup();
+    const hexaFace = glowFace(hexaG, ringPts6(2), FACE.earth);
+    const hexaRim = growShape(hexaG, "path", { d: pathD(ringPts6(2), true) }, ELEM.earth, 3, 1100, .9);
+    const spokes = ringPts6(2).map((p, k) => growShape(hexaG, "line", {
+      x1: CXX, y1: CYY, x2: p[0].toFixed(1), y2: p[1].toFixed(1)
+    }, ELEM.earth, k % 2 === 0 ? 3 : 1.8, 800, k % 2 === 0 ? .9 : .5));
+    drawSweep([hexaRim].concat(spokes), 51000, 160);
+    TW(v => hexaFace.style.fillOpacity = v, 0, 1, 51800, 1600);
+
+    /* SPIRIT — the dodecahedron */
+    const dode = dodecaBuild();
+    drawSweep(dode.els, 59000, 140);
+    TW(v => dode.aura.style.fillOpacity = v, 0, 1, 59200, 2600);
+
+    /* each solid takes its bow */
+    bowOut(tetraG, 43500);
+    bowOut(octaG,  50000);
+    bowOut(hexaG,  56500);
+    bowOut(dode.aura.parentNode, 66000);
+
+    /* the great exhale */
+    TW(v => layer.style.opacity = v, 1, 0, 74000, 4200);
+  }
+
+  /* ===== transport controls ===== */
+  $("rbPause").addEventListener("click", () => {
+    playing = !playing;
+    $("rbPause").textContent = playing ? "⏸" : "▶";
+  });
+  $("rbBack").addEventListener("click", () => {
+    clock = Math.max(0, clock - 10000);
+  });
+  $("rbFwd").addEventListener("click", () => {
+    clock = Math.min(CYCLE - 500, clock + 10000);
+  });
+
+  startCycle();
+  requestAnimationFrame(frame);
+})();
+</script>
+<section class="gallery">
+  <img src="garden1.png" alt="Morning garden at dawn">
+  <img src="garden2.png" alt="Garden with pastel clouds">
+  <img src="garden3.png" alt="Flower garden in morning mist">
+</section>
+
+<style>
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 20px;
+}
+.gallery img {
+  width: 100%;
+  min-width: 150px;
+  border-radius: 10px;
+}
+</style>
+</body>
+</html>
